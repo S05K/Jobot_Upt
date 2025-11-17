@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Streaming Career Guidance Chatbot</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Optional custom styles for better readability and full height */
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f4f4f5; /* light mode default */
+        }
+        .dark body {
+            background-color: #111827; /* dark mode background */
+        }
+        /* Custom scrollbar for chat area */
+        .chat-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .chat-container::-webkit-scrollbar-thumb {
+            background-color: #d1d5db;
+            border-radius: 4px;
+        }
+        .dark .chat-container::-webkit-scrollbar-thumb {
+            background-color: #4b5563;
+        }
+        /* Style for the streaming cursor/typing indicator */
+        .typing::after {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 1.2em;
+            margin-left: 2px;
+            background-color: currentColor;
+            animation: blink 1s step-start infinite;
+        }
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+
+<body class="transition-colors duration-300">
+    <!-- Main Application Container -->
+    <div class="w-full max-w-4xl mx-auto p-4 md:p-8">
+        <!-- Header with Dark Mode Toggle -->
+        <header class="flex justify-between items-center mb-6 p-4 rounded-xl shadow-lg dark:bg-gray-800 bg-white transition-colors">
+            <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100">
+                Jobot
+            </h1>
+            <button id="theme-toggle" class="p-2 rounded-full text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                <svg id="sun-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+                <svg id="moon-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                </svg>
+            </button>
+        </header>
+
+        <!-- Chat History Container -->
+        <div id="chat-container" class="chat-container h-[50vh] overflow-y-auto p-4 mb-6 rounded-xl shadow-inner bg-gray-50 dark:bg-gray-900 transition-colors border border-gray-200 dark:border-gray-700">
+            <div class="text-center text-gray-500 dark:text-gray-400 p-4">
+                Enter your details and query to start the streaming guidance.
+            </div>
+        </div>
+
+        <!-- Input Form -->
+        <form id="chat-form" class="space-y-4 p-6 rounded-xl shadow-2xl dark:bg-gray-800 bg-white transition-colors">
+            <!-- Payload Inputs - 3-column grid on large screens, 2-column on medium, 1-column on small -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                
+                <!-- Name -->
+                <div>
+                    <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Name</label>
+                    <input type="text" id="name" value="Jane Doe" required
+                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 border focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                        placeholder="e.g., John Smith">
+                </div>
+
+                <!-- Age -->
+                <div>
+                    <label for="age" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Age</label>
+                    <input type="number" id="age" value="25" required min="16"
+                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 border focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                        placeholder="e.g., 25">
+                </div>
+
+                <!-- Education Level (Existing) -->
+                <div>
+                    <label for="education_level" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Education Level</label>
+                    <input type="text" id="education_level" value="Masters in Finance" required
+                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 border focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                        placeholder="e.g., Bachelors, Masters in Finance">
+                </div>
+                
+                <!-- Stream (Updated to Select) -->
+                <div>
+                    <label for="stream" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Current Stream/Major</label>
+                    <select id="stream" required
+                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 border focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                    >
+                        <option value="Commerce" selected>Commerce</option>
+                        <option value="Science">Science</option>
+                        <option value="Arts">Arts</option>
+                        <option value="None">None</option>
+                    </select>
+                </div>
+                
+                <!-- Career Goal (Existing) -->
+                <div>
+                    <label for="career_goal" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Career Goal</label>
+                    <input type="text" id="career_goal" value="Investment Banking Analyst" required
+                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 border focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                        placeholder="e.g., Data Scientist, Investment Banking">
+                </div>
+
+                <!-- Knowledge Level (New) -->
+                <div>
+                    <label for="knowledge_level" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Knowledge Level</label>
+                    <input type="text" id="knowledge_level" value="intermediate" required
+                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 border focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                        placeholder="e.g., beginner, expert">
+                </div>
+            </div>
+
+            <!-- Query Input -->
+            <div>
+                <label for="query" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Your Query</label>
+                <textarea id="query" rows="2" required
+                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-3 border focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white resize-none"
+                    placeholder="e.g., What are the best next steps to achieve this goal?">What are the best next steps to achieve this goal?</textarea>
+            </div>
+
+            <!-- Submit Button and Status -->
+            <div class="flex justify-between items-center">
+                <button type="submit" id="send-button"
+                    class="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50 transition ease-in-out duration-150 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span id="button-text">Send Message</span>
+                    <svg id="loading-spinner" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </button>
+                <p id="status-message" class="text-sm text-gray-500 dark:text-gray-400"></p>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const API_ENDPOINT = "/chat/message/stream";
+
+        const form = document.getElementById('chat-form');
+        const chatContainer = document.getElementById('chat-container');
+        const sendButton = document.getElementById('send-button');
+        const buttonText = document.getElementById('button-text');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const statusMessage = document.getElementById('status-message');
+        const themeToggle = document.getElementById('theme-toggle');
+        const htmlElement = document.documentElement;
+        const sunIcon = document.getElementById('sun-icon');
+        const moonIcon = document.getElementById('moon-icon');
+
+        // --- Utility Functions ---
+
+        /**
+         * Safely decodes Uint8Array chunks from the stream to text.
+         */
+        const decoder = new TextDecoder("utf-8");
+
+        /**
+         * Appends a new message bubble (user or bot) to the chat container.
+         * @param {string} content - The message content.
+         * @param {string} sender - 'user' or 'bot'.
+         * @returns {HTMLElement} The created message content element.
+         */
+        function createMessageElement(content, sender) {
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex mb-4 ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+
+            const bubble = document.createElement('div');
+            // Use flex-initial to allow word wrapping inside the max-width container
+            bubble.className = `max-w-xl flex-initial p-3 rounded-xl shadow-md whitespace-pre-wrap transition-colors duration-200 ${
+                sender === 'user'
+                    ? 'bg-blue-500 text-white rounded-br-none'
+                    : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 rounded-tl-none'
+            }`;
+            bubble.innerHTML = content;
+            wrapper.appendChild(bubble);
+            chatContainer.appendChild(wrapper);
+
+            // Auto-scroll to the bottom
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            return bubble;
+        }
+
+        // --- Dark/Light Mode Implementation ---
+
+        /**
+         * Initializes the theme based on local storage or system preference.
+         */
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+            let currentTheme = 'light';
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                currentTheme = 'dark';
+            }
+
+            setTheme(currentTheme);
+        }
+
+        /**
+         * Sets the theme (light or dark).
+         * @param {string} theme - 'light' or 'dark'.
+         */
+        function setTheme(theme) {
+            if (theme === 'dark') {
+                htmlElement.classList.add('dark');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                htmlElement.classList.remove('dark');
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Event listener for the theme toggle button
+        themeToggle.addEventListener('click', () => {
+            if (htmlElement.classList.contains('dark')) {
+                setTheme('light');
+            } else {
+                setTheme('dark');
+            }
+        });
+
+        // Initialize theme on load
+        initializeTheme();
+
+        // --- Streaming Logic ---
+
+        /**
+         * Handles the streaming response from the server.
+         * @param {ReadableStreamDefaultReader} reader - The stream reader.
+         * @param {HTMLElement} botMessageElement - The element to append tokens to.
+         */
+        async function readStream(reader, botMessageElement) {
+            let buffer = '';
+            const statusIndicator = document.createElement('span');
+            statusIndicator.className = 'typing';
+            botMessageElement.appendChild(statusIndicator);
+            
+            // Set up UI for streaming
+            sendButton.disabled = true;
+            statusMessage.textContent = 'Streaming response...';
+            
+            try {
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    const chunk = decoder.decode(value, { stream: true });
+                    buffer += chunk;
+
+                    // Process all complete JSON objects in the buffer
+                    const parts = buffer.split('\n');
+                    buffer = parts.pop(); // Keep the potentially incomplete last part
+
+                    for (const part of parts) {
+                        if (part.trim() === '') continue;
+
+                        try {
+                            const data = JSON.parse(part);
+
+                            if (data.error) {
+                                // Handle error chunk
+                                botMessageElement.textContent += `\n[ERROR]: ${data.error}`;
+                                botMessageElement.classList.add('bg-red-200', 'dark:bg-red-800');
+                                statusMessage.textContent = 'Error: Streaming failed.';
+                                return;
+                            }
+
+                            if (data.token) {
+                                // Append token to the message element
+                                botMessageElement.textContent += data.token;
+                                // Force scroll after adding text
+                                chatContainer.scrollTop = chatContainer.scrollHeight;
+                            }
+                        } catch (e) {
+                            console.error("Error parsing JSON chunk:", part, e);
+                            // If parsing fails, just keep the data in the buffer, or handle as corrupted stream
+                        }
+                    }
+                }
+
+                // Process any remaining buffer content (should be empty for clean streams)
+                if (buffer.trim()) {
+                    try {
+                        const data = JSON.parse(buffer);
+                        if (data.token) {
+                            botMessageElement.textContent += data.token;
+                        }
+                    } catch (e) {
+                         // Likely an incomplete line, ignore or log
+                         console.warn("Incomplete final chunk:", buffer);
+                    }
+                }
+            } catch (error) {
+                console.error("Fetch API streaming error:", error);
+                botMessageElement.textContent += "\n[CRITICAL CONNECTION ERROR]";
+                botMessageElement.classList.add('bg-red-200', 'dark:bg-red-800');
+                statusMessage.textContent = 'Critical connection error.';
+            } finally {
+                // Cleanup UI
+                sendButton.disabled = false;
+                loadingSpinner.classList.add('hidden');
+                buttonText.textContent = 'Send Message';
+                statusMessage.textContent = 'Stream finished.';
+                if (statusIndicator.parentNode) {
+                    statusIndicator.parentNode.removeChild(statusIndicator);
+                }
+                reader.releaseLock();
+            }
+        }
+
+        // --- Form Submission Handler ---
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // 1. Collect Input Data
+            const name = document.getElementById('name').value;
+            const ageInput = document.getElementById('age').value;
+            const educationLevel = document.getElementById('education_level').value;
+            const stream = document.getElementById('stream').value;
+            const careerGoal = document.getElementById('career_goal').value;
+            const knowledgeLevel = document.getElementById('knowledge_level').value;
+            const query = document.getElementById('query').value;
+
+            // Safely parse age as integer, defaulting to 0 if empty/invalid as per schema example
+            const age = parseInt(ageInput) || 0;
+
+            const payload = {
+                name: name,
+                age: age,
+                education_level: educationLevel,
+                stream: stream, // This is now guaranteed to be one of the valid options
+                career_goal: careerGoal,
+                query: query,
+                knowledge_level: knowledgeLevel
+            };
+
+            // 2. Display User Message
+            // Displaying all gathered context to the user for confirmation
+            const userMessageContent = `
+                **Name:** ${name}<br>
+                **Age:** ${ageInput} / **Stream:** ${stream}<br>
+                **Education:** ${educationLevel} / **Knowledge:** ${knowledgeLevel}<br>
+                **Goal:** ${careerGoal}<br><br>
+                **Query:** ${query}
+            `;
+            createMessageElement(userMessageContent, 'user');
+
+            // 3. Prepare Bot Message Area
+            const botMessageElement = createMessageElement('', 'bot');
+
+            // 4. Update UI to Loading State
+            sendButton.disabled = true;
+            buttonText.textContent = 'Sending...';
+            loadingSpinner.classList.remove('hidden');
+            statusMessage.textContent = 'Connecting to server...';
+
+            try {
+                // 5. Send Request
+                const response = await fetch(API_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    // --- ENHANCED ERROR HANDLING FOR HTTP ERRORS (422, 500, etc.) ---
+                    const errorBody = await response.text();
+                    
+                    let errorMessage = `[HTTP Error ${response.status}]`;
+
+                    try {
+                        const errorJson = JSON.parse(errorBody);
+                        if (response.status === 422 && errorJson.detail) {
+                            // Specific handling for FastAPI Pydantic validation errors (422)
+                            errorMessage = `
+                                <strong>Validation Error (${response.status}):</strong><br>
+                                <ul class="list-disc ml-5 mt-1">
+                                    ${errorJson.detail.map(err => {
+                                        // Format the error message to be human-readable
+                                        const field = err.loc.slice(1).join('.'); // path to field, e.g., body.stream
+                                        return `<li>Field <code>${field}</code>: ${err.msg}. Input was <code>${err.input}</code>.</li>`;
+                                    }).join('')}
+                                </ul>
+                            `;
+                        } else if (errorJson.detail) {
+                            // Handle other generic FastAPI errors that include a 'detail' field
+                            errorMessage = `Server Error (${response.status}): ${errorJson.detail}`;
+                        }
+                    } catch (e) {
+                        // Fallback if the body isn't parsable JSON
+                        errorMessage += `: ${errorBody || 'Server returned an unreadable error.'}`;
+                    }
+
+                    botMessageElement.innerHTML = errorMessage;
+                    botMessageElement.classList.add('bg-red-200', 'dark:bg-red-800', 'text-sm');
+                    statusMessage.textContent = 'Error: Server connectivity or validation issue.';
+                    return;
+                }
+                // --- END ENHANCED ERROR HANDLING ---
+
+                // 6. Start Streaming
+                const reader = response.body.getReader();
+                await readStream(reader, botMessageElement);
+
+            } catch (error) {
+                console.error("Fetch failed:", error);
+                botMessageElement.textContent = `[NETWORK ERROR]: Could not connect to the server at ${API_ENDPOINT}.`;
+                botMessageElement.classList.add('bg-red-200', 'dark:bg-red-800');
+                statusMessage.textContent = 'Error: Network connection failed.';
+            } finally {
+                // Ensure UI state is reset even on error
+                sendButton.disabled = false;
+                loadingSpinner.classList.add('hidden');
+                buttonText.textContent = 'Send Message';
+            }
+        });
+    </script>
+</body>
+</html>

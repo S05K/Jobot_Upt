@@ -1,0 +1,42 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environment
+env/
+venv/
+ENV/
+.venv/
+
+# Distribution / Packaging
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Python cache
+*.pyo
+*.pyd
+*.pdb
+
+# Local settings
+config.json
+local_settings.py
+settings.local.py
+
+# Logging
+*.log
+logs/
+# API Keys
+*.env
+.env.*
+.env.local
+.secrets
+*.pem
+*.key
+
+# Google / Gemini keys
+service-account.json
+credentials.json
+
